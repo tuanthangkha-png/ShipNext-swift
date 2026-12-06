@@ -1,0 +1,120 @@
+import Foundation
+import Observation
+
+@MainActor @Observable
+final class BoardStore {
+  private let service: any FeedbackService
+  private var records: [UUID: FeatureRequest] = [:]
+  private var allIDs: [UUID] = []
+  private var generation = UUID()
+  private var voteRevision: [UUID: Int] = [:]
+  private var visibleLimit = 20
+  private(set) var selectedStatus: RequestStatus?
+  private(set) var hasLoaded = false
+  private(set) var isLoading = false
+  private(set) var pendingVotes: Set<UUID> = []
+  private(set) var loadError: String?
+  var voteError: String?
+
+  init(service: any FeedbackService) { self.service = service }
+
+  private var allItems: [FeatureRequest] { allIDs.compactMap { records[$0] } }
+  private var filteredItems: [FeatureRequest] {
+    allItems.filter { selectedStatus == nil || $0.status == selectedStatus }
+  }
+  var items: [FeatureRequest] { Array(filteredItems.prefix(visibleLimit)) }
+  var total: Int { filteredItems.count }
+  var allCount: Int? { hasLoaded ? allIDs.count : nil }
+  var statusCounts: [RequestStatus: Int] {
+    guard hasLoaded else { return [:] }
+    return Dictionary(
+      uniqueKeysWithValues: RequestStatus.allCases.map { status in
+        (status, allItems.count { $0.status == status })
+      })
+  }
+  var canLoadMore: Bool { visibleLimit < total }
+  var showsSkeleton: Bool {
+    allIDs.isEmpty && (isLoading || (!hasLoaded && loadError == nil))
+  }
+  func request(_ id: UUID) -> FeatureRequest? { records[id] }
+
+  func selectStatus(_ status: RequestStatus?) {
+    guard status != selectedStatus else { return }
+    selectedStatus = status
+    visibleLimit = 20
+  }
+
+  // Load only All. Commit a complete snapshot so local filters/counts never use partial pages.
+  func refresh() async {
+    let token = UUID()
+    generation = token
+    isLoading = true
+    loadError = nil
+    let revisions = voteRevision
+    defer { if generation == token { isLoading = false } }
+    do {
+      var offset = 0
+      var snapshot: [FeatureRequest] = []
+      while true {
+        try Task.checkCancellation()
+        let page = try await service.requests(status: nil, limit: 100, offset: offset)
+        guard generation == token else { return }
+        try Task.checkCancellation()
+        snapshot += page.items
+        let next = offset + page.items.count
+        if page.items.isEmpty || next >= page.total { break }
+        guard next <= 100000 else {
+          throw ShipNextError.validation("This board exceeds the server’s pagination limit.")
+        }
+        offset = next
+      }
+      merge(snapshot, revisions: revisions)
+      var seen: Set<UUID> = []
+      allIDs = snapshot.map(\.id).filter { seen.insert($0).inserted }
+      hasLoaded = true
+    } catch {
+      if generation == token, !Self.isCancellation(error) { loadError = error.localizedDescription }
+    }
+  }
+
+  func loadMore() { visibleLimit += 20 }
+  func retryLoad() async { await refresh() }
+
+  func toggleVote(_ id: UUID) async {
+    guard let original = records[id], !pendingVotes.contains(id) else { return }
+    pendingVotes.insert(id)
+    voteRevision[id, default: 0] += 1
+    voteError = nil
+    records[id] = original.settingVote(!original.hasVoted)
+    do {
+      records[id] = try await service.setVote(requestID: id, voted: !original.hasVoted)
+    } catch {
+      records[id] = original
+      if !Self.isCancellation(error) { voteError = error.localizedDescription }
+    }
+    // Also protects against list requests that began while the vote was pending.
+    voteRevision[id, default: 0] += 1
+    pendingVotes.remove(id)
+  }
+
+  func didSubmit(_ item: FeatureRequest) {
+    records[item.id] = item
+    if !allIDs.contains(item.id) { allIDs.append(item.id) }
+    hasLoaded = true
+    generation = UUID()
+    isLoading = false
+  }
+
+  private func merge(_ items: [FeatureRequest], revisions: [UUID: Int]) {
+    for item in items
+    where !pendingVotes.contains(item.id)
+      && revisions[item.id, default: 0] == voteRevision[item.id, default: 0]
+    {
+      records[item.id] = item
+    }
+  }
+
+  private static func isCancellation(_ error: any Error) -> Bool {
+    error is CancellationError || (error as? URLError)?.code == .cancelled
+  }
+}
