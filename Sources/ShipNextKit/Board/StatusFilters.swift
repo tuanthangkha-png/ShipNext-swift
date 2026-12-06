@@ -6,7 +6,7 @@
     let tint: Color
 
     var body: some View {
-      ScrollView(.horizontal) {
+      HorizontalFilterScroll {
         HStack(spacing: 8) {
           pill(title: String(localized: "All", bundle: .module), status: nil, count: store.allCount)
           ForEach(RequestStatus.allCases) { status in
@@ -15,11 +15,6 @@
         }
         .padding(.horizontal, 18)
       }
-      // Keep the strip at its content height and override inherited vertical
-      // bounce behavior. Only overflowing horizontal content should scroll.
-      .fixedSize(horizontal: false, vertical: true)
-      .scrollBounceBehavior(.basedOnSize, axes: [.horizontal, .vertical])
-      .scrollIndicators(.hidden)
       .padding(.vertical, 8)
     }
 
