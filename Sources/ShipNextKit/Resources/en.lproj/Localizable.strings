@@ -30,7 +30,7 @@
 "Load more" = "Load more";
 "Vote could not be saved" = "Vote could not be saved";
 "Thanks for your suggestion!" = "Thanks for your suggestion!";
-"Your request is now Pending. You can find it in the board." = "Your request is now Pending. You can find it in the board.";
+"Your request is now Pending." = "Your request is now Pending.";
 "Check your connection and try again." = "Check your connection and try again.";
 "The server returned an unexpected response. Please try again." = "The server returned an unexpected response. Please try again.";
 "This app has reached its feedback limit. You can still browse and vote on requests." = "This app has reached its feedback limit. You can still browse and vote on requests.";

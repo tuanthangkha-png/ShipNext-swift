@@ -81,20 +81,35 @@ final class BoardStore {
   func retryLoad() async { await refresh() }
 
   func toggleVote(_ id: UUID) async {
-    guard let original = records[id], !pendingVotes.contains(id) else { return }
-    pendingVotes.insert(id)
+    guard let original = records[id] else { return }
     voteRevision[id, default: 0] += 1
     voteError = nil
     records[id] = original.settingVote(!original.hasVoted)
-    do {
-      records[id] = try await service.setVote(requestID: id, voted: !original.hasVoted)
-    } catch {
-      records[id] = original
-      if !Self.isCancellation(error) { voteError = error.localizedDescription }
+    // The existing worker will pick up the latest choice after its current request.
+    guard pendingVotes.insert(id).inserted else { return }
+    var confirmed = original
+    defer {
+      voteRevision[id, default: 0] += 1
+      pendingVotes.remove(id)
     }
-    // Also protects against list requests that began while the vote was pending.
-    voteRevision[id, default: 0] += 1
-    pendingVotes.remove(id)
+    while let desired = records[id] {
+      let revision = voteRevision[id, default: 0]
+      do {
+        confirmed = try await service.setVote(requestID: id, voted: desired.hasVoted)
+        let latest = records[id]?.hasVoted ?? desired.hasVoted
+        records[id] = confirmed.settingVote(latest)
+        if latest == confirmed.hasVoted { return }
+      } catch {
+        // A failed older request must not undo a newer tap. The endpoint sets an
+        // explicit boolean, so sending the latest choice also resolves uncertain saves.
+        if !Self.isCancellation(error), voteRevision[id, default: 0] != revision {
+          continue
+        }
+        records[id] = confirmed
+        if !Self.isCancellation(error) { voteError = error.localizedDescription }
+        return
+      }
+    }
   }
 
   func didSubmit(_ item: FeatureRequest) {

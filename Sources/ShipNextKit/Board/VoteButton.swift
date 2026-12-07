@@ -43,16 +43,13 @@
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
-      .disabled(isPending)
       .accessibilityLabel(
         request.hasVoted
           ? String(localized: "Remove vote", bundle: .module)
           : String(localized: "Upvote", bundle: .module)
       )
       .accessibilityValue(Text("\(request.votesCount) votes", bundle: .module))
-      .accessibilityHint(
-        isPending ? String(localized: "Saving your vote", bundle: .module) : request.title
-      )
+      .accessibilityHint(request.title)
       .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: request.hasVoted)
     }
   }

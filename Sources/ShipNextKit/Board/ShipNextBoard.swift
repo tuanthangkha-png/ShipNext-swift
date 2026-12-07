@@ -106,7 +106,7 @@
           Text("OK", bundle: .module)
         }
       } message: {
-        Text("Your request is now Pending. You can find it in the board.", bundle: .module)
+        Text("Your request is now Pending.", bundle: .module)
       }
       .task {
         if !store.hasLoaded { await store.refresh() }
@@ -181,8 +181,6 @@
           }
           .frame(minHeight: 44)
         }
-      } else if store.isLoading {
-        ProgressView().padding()
       } else if store.canLoadMore {
         Button {
           store.loadMore()

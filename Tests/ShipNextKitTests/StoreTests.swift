@@ -69,7 +69,7 @@ actor ControlledService: FeedbackService {
     return (store, service)
   }
 
-  @Test func voteIsOptimisticSharedAndRejectsDuplicateTap() async {
+  @Test func voteIsOptimisticAndCoalescesRapidTaps() async {
     let (store, service) = await loaded()
     let vote = Task { await store.toggleVote(sampleID) }
     await service.waitForVotes(1)
@@ -77,11 +77,48 @@ actor ControlledService: FeedbackService {
     #expect(store.items.first?.votesCount == 25)
     #expect(store.pendingVotes.contains(sampleID))
     await store.toggleVote(sampleID)
+    #expect(store.request(sampleID)?.hasVoted == false)
+    #expect(store.items.first?.votesCount == 24)
+    await store.toggleVote(sampleID)
+    #expect(store.request(sampleID)?.hasVoted == true)
+    #expect(store.items.first?.votesCount == 25)
     #expect(await service.votes.count == 1)
     await service.finishVote(0, .success(item(votes: 29, voted: true)))
     await vote.value
+    #expect(await service.votes.count == 1)
     #expect(store.request(sampleID)?.votesCount == 29)
     #expect(!store.pendingVotes.contains(sampleID))
+  }
+
+  @Test func latestChoiceSavesAfterInFlightVoteWithoutFlicker() async {
+    let (store, service) = await loaded()
+    let vote = Task { await store.toggleVote(sampleID) }
+    await service.waitForVotes(1)
+    await store.toggleVote(sampleID)
+    await service.finishVote(0, .success(item(votes: 29, voted: true)))
+    await service.waitForVotes(2)
+    #expect(store.request(sampleID)?.hasVoted == false)
+    #expect(store.request(sampleID)?.votesCount == 28)
+    #expect(await service.votes.map { $0.1 } == [true, false])
+    await service.finishVote(1, .success(item(votes: 28, voted: false)))
+    await vote.value
+    #expect(!store.pendingVotes.contains(sampleID))
+    #expect(store.voteError == nil)
+  }
+
+  @Test func olderFailureDoesNotRollBackNewerChoice() async {
+    let (store, service) = await loaded()
+    let vote = Task { await store.toggleVote(sampleID) }
+    await service.waitForVotes(1)
+    await store.toggleVote(sampleID)
+    await service.finishVote(0, .failure(.network(.notConnectedToInternet)))
+    await service.waitForVotes(2)
+    #expect(store.request(sampleID)?.hasVoted == false)
+    #expect(store.voteError == nil)
+    await service.finishVote(1, .success(item()))
+    await vote.value
+    #expect(await service.votes.map { $0.1 } == [true, false])
+    #expect(store.request(sampleID)?.votesCount == 24)
   }
 
   @Test func voteFailureRollsBackAndShowsError() async {
