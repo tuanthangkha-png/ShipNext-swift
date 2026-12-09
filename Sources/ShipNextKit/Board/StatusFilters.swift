@@ -8,9 +8,9 @@
     var body: some View {
       HorizontalFilterScroll {
         HStack(spacing: 8) {
-          pill(title: String(localized: "All", bundle: .module), status: nil, count: store.allCount)
+          pill(titleKey: "All", status: nil, count: store.allCount)
           ForEach(RequestStatus.allCases) { status in
-            pill(title: status.title, status: status, count: store.statusCounts[status])
+            pill(titleKey: status.titleKey, status: status, count: store.statusCounts[status])
           }
         }
         .padding(.horizontal, 18)
@@ -18,13 +18,18 @@
       .padding(.vertical, 8)
     }
 
-    private func pill(title: String, status: RequestStatus?, count: Int?) -> some View {
+    private func pill(titleKey: LocalizedStringKey, status: RequestStatus?, count: Int?) -> some View {
       let selected = store.selectedStatus == status
-      let text = count.map { "\(title) (\($0.formatted()))" } ?? title
       return Button {
         store.selectStatus(status)
       } label: {
-        Text(text)
+        Group {
+          if let count {
+            Text("\(Text(titleKey, bundle: .module)) (\(count.formatted()))")
+          } else {
+            Text(titleKey, bundle: .module)
+          }
+        }
           .font(.caption.weight(.medium))
           .foregroundStyle(selected ? Color.white : Color.primary)
           .padding(.horizontal, 14)

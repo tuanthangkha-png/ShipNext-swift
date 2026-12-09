@@ -16,10 +16,7 @@
           if expanded {
             HStack(spacing: 10) {
               Image(systemName: "chevron.up").accessibilityHidden(true)
-              Text(
-                request.hasVoted
-                  ? String(localized: "Upvoted", bundle: .module)
-                  : String(localized: "Upvote", bundle: .module))
+              Text(request.hasVoted ? "Upvoted" : "Upvote", bundle: .module)
               Spacer(minLength: 8)
               Text(request.votesCount, format: .number)
             }
@@ -43,11 +40,7 @@
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
-      .accessibilityLabel(
-        request.hasVoted
-          ? String(localized: "Remove vote", bundle: .module)
-          : String(localized: "Upvote", bundle: .module)
-      )
+      .accessibilityLabel(Text(request.hasVoted ? "Remove vote" : "Upvote", bundle: .module))
       .accessibilityValue(Text("\(request.votesCount) votes", bundle: .module))
       .accessibilityHint(request.title)
       .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: request.hasVoted)

@@ -21,7 +21,11 @@
     }
 
     private var status: some View {
-      Label(request.status.title, systemImage: request.status.symbol)
+      Label {
+        Text(request.status.titleKey, bundle: .module)
+      } icon: {
+        Image(systemName: request.status.symbol)
+      }
         .fontWeight(.semibold)
         .foregroundStyle(request.status.color(in: scheme))
         .fixedSize(horizontal: true, vertical: false)

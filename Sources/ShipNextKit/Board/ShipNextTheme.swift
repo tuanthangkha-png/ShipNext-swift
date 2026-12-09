@@ -8,6 +8,15 @@
   }
 
   extension RequestStatus {
+    var titleKey: LocalizedStringKey {
+      switch self {
+      case .pending: "Pending"
+      case .planned: "Planned"
+      case .inProgress: "In Progress"
+      case .done: "Done"
+      }
+    }
+
     var symbol: String {
       switch self {
       case .pending: "clock"
