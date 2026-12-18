@@ -1,4 +1,4 @@
-"Feature requests" = "Feature requests";
+"Feedback" = "Feedback";
 "All" = "All";
 "Pending" = "Pending";
 "Planned" = "Planned";
@@ -11,12 +11,12 @@
 "Saving your vote" = "Saving your vote";
 "%lld votes" = "%lld votes";
 "Read full request" = "Read full request";
-"Suggest a feature" = "Suggest a feature";
+"Send feedback" = "Send feedback";
 "Title" = "Title";
 "Description" = "Description";
 "A short, clear title" = "A short, clear title";
 "What would you like to see? How would it help you?" = "What would you like to see? How would it help you?";
-"No account needed. Your suggestion will be visible to everyone using this app." = "No account needed. Your suggestion will be visible to everyone using this app.";
+"No account needed. Your feedback will be visible to everyone using this app." = "No account needed. Your feedback will be visible to everyone using this app.";
 "Cancel" = "Cancel";
 "Send" = "Send";
 "Sending" = "Sending";
@@ -26,10 +26,10 @@
 "Could not load requests" = "Could not load requests";
 "Try again" = "Try again";
 "No requests yet" = "No requests yet";
-"Suggest a feature or choose another status." = "Suggest a feature or choose another status.";
+"Send feedback or try another filter." = "Send feedback or try another filter.";
 "Load more" = "Load more";
 "Vote could not be saved" = "Vote could not be saved";
-"Thanks for your suggestion!" = "Thanks for your suggestion!";
+"Thanks for your feedback!" = "Thanks for your feedback!";
 "Your request is now Pending." = "Your request is now Pending.";
 "Check your connection and try again." = "Check your connection and try again.";
 "The server returned an unexpected response. Please try again." = "The server returned an unexpected response. Please try again.";
@@ -44,3 +44,9 @@
 "Could not complete the request. Please try again." = "Could not complete the request. Please try again.";
 "Enter a title between 1 and 120 characters." = "Enter a title between 1 and 120 characters.";
 "Enter a description between 1 and 5,000 characters." = "Enter a description between 1 and 5,000 characters.";
+"Feedback type" = "Feedback type";
+"Feature" = "Feature";
+"Bug" = "Bug";
+"Other" = "Other";
+"What happened? How can we reproduce it?" = "What happened? How can we reproduce it?";
+"Share the details of your feedback." = "Share the details of your feedback.";

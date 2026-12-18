@@ -17,10 +17,10 @@
           status: .inProgress, votesCount: 24, hasVoted: true,
           createdAt: .now.addingTimeInterval(-172800)),
         FeatureRequest(
-          id: UUID(uuidString: "00000000-0000-4000-8000-000000000003")!, title: "iCloud sync",
-          description: "Sync automatically across iPhone, iPad, and Mac via iCloud.",
+          id: UUID(uuidString: "00000000-0000-4000-8000-000000000003")!, title: "iCloud sync stalls",
+          description: "Changes on my iPhone only appear on my iPad after restarting the app.",
           status: .planned, votesCount: 18, hasVoted: false,
-          createdAt: .now.addingTimeInterval(-345600)),
+          createdAt: .now.addingTimeInterval(-345600), category: .bug),
         FeatureRequest(
           id: UUID(uuidString: "00000000-0000-4000-8000-000000000004")!, title: "Face ID App Lock",
           description:
@@ -44,7 +44,7 @@
     func submit(_ draft: FeedbackDraft, idempotencyKey: UUID) async throws -> FeatureRequest {
       FeatureRequest(
         id: idempotencyKey, title: draft.title, description: draft.description, status: .pending,
-        votesCount: 0, hasVoted: false, createdAt: .now)
+        votesCount: 0, hasVoted: false, createdAt: .now, category: draft.category)
     }
     func setVote(requestID: UUID, voted: Bool) async throws -> FeatureRequest {
       guard let item = samples.first(where: { $0.id == requestID }) else {

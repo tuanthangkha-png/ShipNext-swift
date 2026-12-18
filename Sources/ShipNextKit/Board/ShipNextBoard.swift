@@ -41,16 +41,36 @@
       }
       .background(ShipNextTheme.background)
       .tint(tint)
-      .navigationTitle(Text("Feature requests", bundle: .module))
+      .navigationTitle(Text("Feedback", bundle: .module))
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
+        ToolbarItem(placement: .topBarTrailing) {
+          Menu {
+            Picker(selection: Binding(get: { store.selectedCategory }, set: store.selectCategory)) {
+              Text("All", bundle: .module).tag(FeedbackCategory?.none)
+              ForEach(FeedbackCategory.allCases) { category in
+                Text(category.title).tag(Optional(category))
+              }
+            } label: {
+              Text("Feedback type", bundle: .module)
+            }
+          } label: {
+            if let category = store.selectedCategory {
+              Text(category.title).font(.subheadline.weight(.medium))
+            } else {
+              Image(systemName: "line.3.horizontal.decrease.circle")
+            }
+          }
+          .accessibilityLabel(Text("Feedback type", bundle: .module))
+          .accessibilityValue(store.selectedCategory.map { Text($0.title) } ?? Text("All", bundle: .module))
+        }
         ToolbarItem(placement: .topBarTrailing) {
           if #available(iOS 26.0, macOS 26.0, *) {
             Button {
               isComposing = true
             } label: {
               Label {
-                Text("Suggest a feature", bundle: .module)
+                Text("Send feedback", bundle: .module)
               } icon: {
                 Image(systemName: "plus")
               }
@@ -63,7 +83,7 @@
               isComposing = true
             } label: {
               Label {
-                Text("Suggest a feature", bundle: .module)
+                Text("Send feedback", bundle: .module)
               } icon: {
                 Image(systemName: "plus")
               }
@@ -100,7 +120,7 @@
       } message: {
         Text(store.voteError ?? "")
       }
-      .alert(Text("Thanks for your suggestion!", bundle: .module), isPresented: $submissionNotice) {
+      .alert(Text("Thanks for your feedback!", bundle: .module), isPresented: $submissionNotice) {
         Button {
         } label: {
           Text("OK", bundle: .module)
@@ -145,12 +165,12 @@
               Image(systemName: "bubble.left.and.text.bubble.right")
             }
           } description: {
-            Text("Suggest a feature or choose another status.", bundle: .module)
+            Text("Send feedback or try another filter.", bundle: .module)
           } actions: {
             Button {
               isComposing = true
             } label: {
-              Text("Suggest a feature", bundle: .module)
+              Text("Send feedback", bundle: .module)
             }
           }
         }

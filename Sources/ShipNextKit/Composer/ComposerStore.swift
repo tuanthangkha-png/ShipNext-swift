@@ -4,6 +4,7 @@ import Observation
 @MainActor @Observable
 final class ComposerStore {
   let service: any FeedbackService
+  var category: FeedbackCategory = .feature
   var title = ""
   var description = ""
   private(set) var isSubmitting = false
@@ -12,13 +13,13 @@ final class ComposerStore {
   private var idempotencyKey = UUID()
 
   init(service: any FeedbackService) { self.service = service }
-  var isValid: Bool { (try? FeedbackDraft(title: title, description: description)) != nil }
+  var isValid: Bool { (try? FeedbackDraft(title: title, description: description, category: category)) != nil }
 
   func submit() async -> FeatureRequest? {
     guard !isSubmitting else { return nil }
     errorMessage = nil
     do {
-      let draft = try FeedbackDraft(title: title, description: description)
+      let draft = try FeedbackDraft(title: title, description: description, category: category)
       if draft != attemptedDraft {
         idempotencyKey = UUID()
         attemptedDraft = draft

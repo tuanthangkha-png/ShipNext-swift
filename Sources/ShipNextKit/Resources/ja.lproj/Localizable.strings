@@ -1,4 +1,4 @@
-"Feature requests" = "機能リクエスト";
+"Feedback" = "フィードバック";
 "All" = "すべて";
 "Pending" = "保留中";
 "Planned" = "予定";
@@ -11,12 +11,12 @@
 "Saving your vote" = "投票を保存中";
 "%lld votes" = "%lld票";
 "Read full request" = "リクエスト全文を読む";
-"Suggest a feature" = "機能を提案";
+"Send feedback" = "フィードバックを送信";
 "Title" = "タイトル";
 "Description" = "説明";
 "A short, clear title" = "短くわかりやすいタイトル";
 "What would you like to see? How would it help you?" = "どのような機能がほしいですか？どのように役立ちますか？";
-"No account needed. Your suggestion will be visible to everyone using this app." = "アカウントは不要です。提案はこのアプリの全ユーザーに表示されます。";
+"No account needed. Your feedback will be visible to everyone using this app." = "アカウントは不要です。フィードバックはアプリのすべての利用者に公開されます。";
 "Cancel" = "キャンセル";
 "Send" = "送信";
 "Sending" = "送信中";
@@ -26,10 +26,10 @@
 "Could not load requests" = "リクエストを読み込めませんでした";
 "Try again" = "再試行";
 "No requests yet" = "まだリクエストがありません";
-"Suggest a feature or choose another status." = "機能を提案するか、別のステータスを選択してください。";
+"Send feedback or try another filter." = "フィードバックを送信するか、別のフィルタをお試しください。";
 "Load more" = "さらに読み込む";
 "Vote could not be saved" = "投票を保存できませんでした";
-"Thanks for your suggestion!" = "ご提案ありがとうございます！";
+"Thanks for your feedback!" = "フィードバックありがとうございます！";
 "Your request is now Pending." = "リクエストは「保留中」になりました。";
 "Check your connection and try again." = "通信状況を確認して、もう一度お試しください。";
 "The server returned an unexpected response. Please try again." = "サーバーから予期しない応答が返されました。もう一度お試しください。";
@@ -44,3 +44,9 @@
 "Could not complete the request. Please try again." = "リクエストを完了できませんでした。もう一度お試しください。";
 "Enter a title between 1 and 120 characters." = "タイトルは1〜120文字で入力してください。";
 "Enter a description between 1 and 5,000 characters." = "説明は1〜5,000文字で入力してください。";
+"Feedback type" = "フィードバックの種類";
+"Feature" = "機能要望";
+"Bug" = "不具合";
+"Other" = "その他";
+"What happened? How can we reproduce it?" = "何が起きましたか？再現手順を教えてください。";
+"Share the details of your feedback." = "詳しい内容を入力してください。";

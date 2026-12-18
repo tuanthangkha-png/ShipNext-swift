@@ -1,4 +1,4 @@
-"Feature requests" = "功能建议";
+"Feedback" = "反馈";
 "All" = "全部";
 "Pending" = "待处理";
 "Planned" = "已计划";
@@ -11,12 +11,12 @@
 "Saving your vote" = "正在保存投票";
 "%lld votes" = "%lld 票";
 "Read full request" = "阅读完整建议";
-"Suggest a feature" = "提交建议";
+"Send feedback" = "发送反馈";
 "Title" = "标题";
 "Description" = "描述";
 "A short, clear title" = "简短清晰的标题";
 "What would you like to see? How would it help you?" = "你希望增加什么功能？它将如何帮助你？";
-"No account needed. Your suggestion will be visible to everyone using this app." = "无需登录账号。你的建议将对使用此应用的所有人可见。";
+"No account needed. Your feedback will be visible to everyone using this app." = "无需账号。所有使用此 App 的人都能看到你的反馈。";
 "Cancel" = "取消";
 "Send" = "发送";
 "Sending" = "正在发送";
@@ -26,10 +26,10 @@
 "Could not load requests" = "无法加载建议";
 "Try again" = "重试";
 "No requests yet" = "暂无建议";
-"Suggest a feature or choose another status." = "提交一条新建议，或选择其他状态。";
+"Send feedback or try another filter." = "请发送反馈或尝试其他筛选条件。";
 "Load more" = "加载更多";
 "Vote could not be saved" = "无法保存投票";
-"Thanks for your suggestion!" = "感谢你的建议！";
+"Thanks for your feedback!" = "感谢你的反馈！";
 "Your request is now Pending." = "你的建议现已进入待处理状态。";
 "Check your connection and try again." = "请检查网络连接后重试。";
 "The server returned an unexpected response. Please try again." = "服务器返回了意外响应，请重试。";
@@ -44,3 +44,9 @@
 "Could not complete the request. Please try again." = "无法完成请求，请重试。";
 "Enter a title between 1 and 120 characters." = "请输入 1 到 120 个字符的标题。";
 "Enter a description between 1 and 5,000 characters." = "请输入 1 到 5,000 个字符的描述。";
+"Feedback type" = "反馈类型";
+"Feature" = "功能建议";
+"Bug" = "故障";
+"Other" = "其他";
+"What happened? How can we reproduce it?" = "发生了什么问题？如何重现该问题？";
+"Share the details of your feedback." = "请详细描述你的反馈。";

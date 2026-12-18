@@ -48,6 +48,7 @@ func configuration() throws -> ShipNextConfiguration {
     #expect(page.items.first?.votesCount == 24)
     #expect(page.items.first?.hasVoted == true)
     #expect(page.items.first?.status == .inProgress)
+    #expect(page.items.first?.category == .feature)
     #expect(page.items.first?.createdAt.timeIntervalSince1970 == 1796526000.123456)
     let request = try #require(await transport.requests.first)
     #expect(request.httpMethod == "GET")
@@ -77,8 +78,28 @@ func configuration() throws -> ShipNextConfiguration {
       #expect(request.value(forHTTPHeaderField: "Idempotency-Key") == key.uuidString)
       let body =
         try JSONSerialization.jsonObject(with: #require(request.httpBody)) as? [String: String]
-      #expect(body == ["title": "Widgets", "description": "Home Screen widgets"])
+      #expect(body == ["title": "Widgets", "description": "Home Screen widgets", "category": "feature"])
     }
+  }
+
+  @Test func sendsAndFiltersByCategory() async throws {
+    let bug = sampleJSON.replacingOccurrences(of: "{", with: #"{"category":"bug","#)
+    let transport = StubTransport([
+      .http(201, bug),
+      .http(200, "{\"items\":[\(bug)],\"total\":1,\"limit\":20,\"offset\":0}"),
+    ])
+    let client = ShipNextClient(
+      configuration: try configuration(), transport: transport, retryDelay: .zero)
+    let created = try await client.submit(
+      FeedbackDraft(title: "Widgets", description: "Home Screen widgets", category: .bug))
+    #expect(created.category == .bug)
+    #expect(created.settingVote(false).category == .bug)
+    let page = try await client.requests(status: .inProgress, category: .bug)
+    #expect(page.items == [created])
+    let calls = await transport.requests
+    let body = try JSONSerialization.jsonObject(with: #require(calls[0].httpBody)) as? [String: String]
+    #expect(body?["category"] == "bug")
+    #expect(calls[1].url?.query?.contains("category=bug") == true)
   }
 
   @Test func voteSetsBooleanAndCanBeRepeatedSafely() async throws {

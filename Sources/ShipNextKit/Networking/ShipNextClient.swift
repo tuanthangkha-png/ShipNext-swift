@@ -21,6 +21,12 @@ public actor ShipNextClient: FeedbackService {
   public func requests(status: RequestStatus? = nil, limit: Int = 20, offset: Int = 0) async throws
     -> FeedbackPage
   {
+    try await requests(status: status, category: nil, limit: limit, offset: offset)
+  }
+
+  public func requests(
+    status: RequestStatus? = nil, category: FeedbackCategory?, limit: Int = 20, offset: Int = 0
+  ) async throws -> FeedbackPage {
     guard (1...100).contains(limit), (0...100000).contains(offset) else {
       throw ShipNextError.validation("Pagination requires limit 1–100 and offset 0–100000.")
     }
@@ -29,6 +35,7 @@ public actor ShipNextClient: FeedbackService {
       URLQueryItem(name: "offset", value: String(offset)),
     ]
     if let status { query.append(URLQueryItem(name: "status", value: status.rawValue)) }
+    if let category { query.append(URLQueryItem(name: "category", value: category.rawValue)) }
     var parts = URLComponents(
       url: configuration.baseURL.appending(path: "v1/requests"), resolvingAgainstBaseURL: false)
     parts?.queryItems = query

@@ -4,11 +4,12 @@ import Testing
 @testable import ShipNextKit
 
 func item(
-  id: UUID = sampleID, votes: Int = 24, voted: Bool = false, status: RequestStatus = .inProgress
+  id: UUID = sampleID, votes: Int = 24, voted: Bool = false, status: RequestStatus = .inProgress,
+  category: FeedbackCategory = .feature
 ) -> FeatureRequest {
   FeatureRequest(
     id: id, title: "Widgets", description: "Home Screen widgets", status: status, votesCount: votes,
-    hasVoted: voted, createdAt: Date(timeIntervalSince1970: 1_796_526_000))
+    hasVoted: voted, createdAt: Date(timeIntervalSince1970: 1_796_526_000), category: category)
 }
 func page(_ items: [FeatureRequest], total: Int? = nil, offset: Int = 0) -> FeedbackPage {
   FeedbackPage(items: items, total: total ?? items.count, limit: 20, offset: offset)
@@ -67,6 +68,24 @@ actor ControlledService: FeedbackService {
     await service.finishList(0, .success(page([item()])))
     await load.value
     return (store, service)
+  }
+
+  @Test func categoryAndStatusFiltersComposeWithoutExtraRequests() async {
+    let (store, service) = await loaded()
+    store.didSubmit(item(id: UUID(), status: .planned, category: .bug))
+    store.didSubmit(item(id: UUID(), status: .done, category: .other))
+    store.selectCategory(.bug)
+    #expect(store.allCount == 1)
+    #expect(store.statusCounts[.planned] == 1)
+    #expect(store.statusCounts[.inProgress] == 0)
+    store.selectStatus(.done)
+    #expect(store.items.isEmpty)
+    store.selectCategory(.other)
+    #expect(store.items.map(\.category) == [.other])
+    store.selectCategory(nil)
+    #expect(store.allCount == 3)
+    #expect(store.total == 1)
+    #expect(await service.lists.count == 1)
   }
 
   @Test func voteIsOptimisticAndCoalescesRapidTaps() async {
@@ -267,6 +286,22 @@ actor ControlledService: FeedbackService {
 }
 
 @Suite @MainActor struct ComposerTests {
+  @Test func categoryDefaultsToFeatureAndChangesRetryIdentity() async {
+    let service = ControlledService()
+    await service.setSubmitReplies([.failure(.network(.timedOut)), .success(item(category: .bug))])
+    let composer = ComposerStore(service: service)
+    composer.title = "Widgets"
+    composer.description = "Missing widgets"
+    _ = await composer.submit()
+    composer.category = .bug
+    _ = await composer.submit()
+    let sent = await service.submissions
+    #expect(sent[0].0.category == .feature)
+    #expect(sent[1].0.category == .bug)
+    #expect(sent[0].1 != sent[1].1)
+    #expect(ComposerStore(service: service).category == .feature)
+  }
+
   @Test func unchangedDraftRetryKeepsKeyAndEditingGetsFreshKey() async throws {
     let service = ControlledService()
     await service.setSubmitReplies([

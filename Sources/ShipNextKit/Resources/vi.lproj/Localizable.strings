@@ -1,4 +1,4 @@
-"Feature requests" = "Đề xuất tính năng";
+"Feedback" = "Góp ý";
 "All" = "Tất cả";
 "Pending" = "Đang chờ";
 "Planned" = "Đã lên kế hoạch";
@@ -11,12 +11,12 @@
 "Saving your vote" = "Đang lưu bình chọn";
 "%lld votes" = "%lld lượt bình chọn";
 "Read full request" = "Đọc toàn bộ đề xuất";
-"Suggest a feature" = "Đề xuất tính năng";
+"Send feedback" = "Gửi góp ý";
 "Title" = "Tiêu đề";
 "Description" = "Mô tả";
 "A short, clear title" = "Tiêu đề ngắn gọn, rõ ràng";
 "What would you like to see? How would it help you?" = "Bạn muốn có tính năng gì? Nó sẽ giúp ích cho bạn thế nào?";
-"No account needed. Your suggestion will be visible to everyone using this app." = "Không cần tài khoản. Đề xuất của bạn sẽ hiển thị công khai với mọi người dùng ứng dụng này.";
+"No account needed. Your feedback will be visible to everyone using this app." = "Không cần tài khoản. Mọi người dùng ứng dụng đều có thể xem góp ý của bạn.";
 "Cancel" = "Hủy";
 "Send" = "Gửi";
 "Sending" = "Đang gửi";
@@ -26,10 +26,10 @@
 "Could not load requests" = "Không thể tải danh sách đề xuất";
 "Try again" = "Thử lại";
 "No requests yet" = "Chưa có đề xuất nào";
-"Suggest a feature or choose another status." = "Hãy đề xuất tính năng mới hoặc chọn trạng thái khác.";
+"Send feedback or try another filter." = "Gửi góp ý hoặc thử bộ lọc khác.";
 "Load more" = "Tải thêm";
 "Vote could not be saved" = "Không thể lưu bình chọn";
-"Thanks for your suggestion!" = "Cảm ơn đề xuất của bạn!";
+"Thanks for your feedback!" = "Cảm ơn bạn đã góp ý!";
 "Your request is now Pending." = "Đề xuất của bạn hiện đang ở trạng thái Đang chờ.";
 "Check your connection and try again." = "Vui lòng kiểm tra kết nối mạng và thử lại.";
 "The server returned an unexpected response. Please try again." = "Máy chủ trả về phản hồi không mong đợi. Vui lòng thử lại.";
@@ -44,3 +44,9 @@
 "Could not complete the request. Please try again." = "Không thể hoàn tất yêu cầu. Vui lòng thử lại.";
 "Enter a title between 1 and 120 characters." = "Nhập tiêu đề từ 1 đến 120 ký tự.";
 "Enter a description between 1 and 5,000 characters." = "Nhập mô tả từ 1 đến 5.000 ký tự.";
+"Feedback type" = "Loại góp ý";
+"Feature" = "Tính năng";
+"Bug" = "Lỗi";
+"Other" = "Khác";
+"What happened? How can we reproduce it?" = "Đã xảy ra lỗi gì? Làm thế nào để tái hiện lỗi?";
+"Share the details of your feedback." = "Chia sẻ chi tiết góp ý của bạn.";

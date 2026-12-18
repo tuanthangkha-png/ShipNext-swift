@@ -1,4 +1,4 @@
-"Feature requests" = "Solicitudes de funciones";
+"Feedback" = "Comentarios";
 "All" = "Todas";
 "Pending" = "Pendiente";
 "Planned" = "Planeado";
@@ -11,12 +11,12 @@
 "Saving your vote" = "Guardando tu voto";
 "%lld votes" = "%lld votos";
 "Read full request" = "Leer solicitud completa";
-"Suggest a feature" = "Sugerir una función";
+"Send feedback" = "Enviar comentario";
 "Title" = "Título";
 "Description" = "Descripción";
 "A short, clear title" = "Un título breve y claro";
 "What would you like to see? How would it help you?" = "¿Qué te gustaría ver? ¿Cómo te ayudaría?";
-"No account needed. Your suggestion will be visible to everyone using this app." = "No necesitas cuenta. Tu sugerencia será visible para todos los usuarios de esta app.";
+"No account needed. Your feedback will be visible to everyone using this app." = "No necesitas una cuenta. Todos los usuarios de la app podrán ver tu comentario.";
 "Cancel" = "Cancelar";
 "Send" = "Enviar";
 "Sending" = "Enviando";
@@ -26,10 +26,10 @@
 "Could not load requests" = "No se pudieron cargar las solicitudes";
 "Try again" = "Reintentar";
 "No requests yet" = "Aún no hay solicitudes";
-"Suggest a feature or choose another status." = "Sugiere una función o elige otro estado.";
+"Send feedback or try another filter." = "Envía un comentario o prueba otro filtro.";
 "Load more" = "Cargar más";
 "Vote could not be saved" = "No se pudo guardar el voto";
-"Thanks for your suggestion!" = "¡Gracias por tu sugerencia!";
+"Thanks for your feedback!" = "¡Gracias por tu comentario!";
 "Your request is now Pending." = "Tu solicitud ahora está Pendiente.";
 "Check your connection and try again." = "Comprueba tu conexión e inténtalo de nuevo.";
 "The server returned an unexpected response. Please try again." = "El servidor devolvió una respuesta inesperada. Inténtalo de nuevo.";
@@ -44,3 +44,9 @@
 "Could not complete the request. Please try again." = "No se pudo completar la solicitud. Inténtalo de nuevo.";
 "Enter a title between 1 and 120 characters." = "Ingresa un título de entre 1 y 120 caracteres.";
 "Enter a description between 1 and 5,000 characters." = "Ingresa una descripción de entre 1 y 5,000 caracteres.";
+"Feedback type" = "Tipo de comentario";
+"Feature" = "Función";
+"Bug" = "Error";
+"Other" = "Otro";
+"What happened? How can we reproduce it?" = "¿Qué pasó? ¿Cómo podemos reproducirlo?";
+"Share the details of your feedback." = "Cuéntanos más detalles.";

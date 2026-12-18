@@ -16,6 +16,19 @@
       NavigationStack {
         Form {
           Section {
+            Picker(selection: $store.category) {
+              ForEach(FeedbackCategory.allCases) { category in
+                Text(category.title).tag(category)
+              }
+            } label: {
+              Text("Feedback type", bundle: .module)
+            }
+            .pickerStyle(.segmented)
+            .disabled(store.isSubmitting)
+          } header: {
+            Text("Feedback type", bundle: .module)
+          }
+          Section {
             TextField(text: $store.title, axis: .vertical) {
               Text("A short, clear title", bundle: .module)
             }
@@ -29,7 +42,14 @@
           }
           Section {
             TextField(text: $store.description, axis: .vertical) {
-              Text("What would you like to see? How would it help you?", bundle: .module)
+              switch store.category {
+              case .feature:
+                Text("What would you like to see? How would it help you?", bundle: .module)
+              case .bug:
+                Text("What happened? How can we reproduce it?", bundle: .module)
+              case .other:
+                Text("Share the details of your feedback.", bundle: .module)
+              }
             }
             .lineLimit(6...14)
             .accessibilityLabel(Text("Description", bundle: .module))
@@ -48,14 +68,14 @@
           }
           Section {
             Text(
-              "No account needed. Your suggestion will be visible to everyone using this app.",
+              "No account needed. Your feedback will be visible to everyone using this app.",
               bundle: .module
             )
             .font(.footnote)
             .foregroundStyle(.secondary)
           }
         }
-        .navigationTitle(Text("Suggest a feature", bundle: .module))
+        .navigationTitle(Text("Send feedback", bundle: .module))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
           ToolbarItem(placement: .cancellationAction) {

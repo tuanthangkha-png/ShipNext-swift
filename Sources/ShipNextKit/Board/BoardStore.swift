@@ -9,6 +9,7 @@ final class BoardStore {
   private var generation = UUID()
   private var voteRevision: [UUID: Int] = [:]
   private var visibleLimit = 20
+  private(set) var selectedCategory: FeedbackCategory?
   private(set) var selectedStatus: RequestStatus?
   private(set) var hasLoaded = false
   private(set) var isLoading = false
@@ -19,17 +20,22 @@ final class BoardStore {
   init(service: any FeedbackService) { self.service = service }
 
   private var allItems: [FeatureRequest] { allIDs.compactMap { records[$0] } }
+  private var categoryItems: [FeatureRequest] {
+    guard let selectedCategory else { return allItems }
+    return allItems.filter { $0.category == selectedCategory }
+  }
   private var filteredItems: [FeatureRequest] {
-    allItems.filter { selectedStatus == nil || $0.status == selectedStatus }
+    categoryItems.filter { selectedStatus == nil || $0.status == selectedStatus }
   }
   var items: [FeatureRequest] { Array(filteredItems.prefix(visibleLimit)) }
   var total: Int { filteredItems.count }
-  var allCount: Int? { hasLoaded ? allIDs.count : nil }
+  var allCount: Int? { hasLoaded ? categoryItems.count : nil }
   var statusCounts: [RequestStatus: Int] {
     guard hasLoaded else { return [:] }
+    let items = categoryItems
     return Dictionary(
       uniqueKeysWithValues: RequestStatus.allCases.map { status in
-        (status, allItems.count { $0.status == status })
+        (status, items.count { $0.status == status })
       })
   }
   var canLoadMore: Bool { visibleLimit < total }
@@ -37,6 +43,12 @@ final class BoardStore {
     allIDs.isEmpty && (isLoading || (!hasLoaded && loadError == nil))
   }
   func request(_ id: UUID) -> FeatureRequest? { records[id] }
+
+  func selectCategory(_ category: FeedbackCategory?) {
+    guard category != selectedCategory else { return }
+    selectedCategory = category
+    visibleLimit = 20
+  }
 
   func selectStatus(_ status: RequestStatus?) {
     guard status != selectedStatus else { return }

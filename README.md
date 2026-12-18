@@ -204,7 +204,9 @@ let voted = try await client.setVote(requestID: created.id, voted: true)
 let unvoted = try await client.setVote(requestID: created.id, voted: false)
 ```
 
-`FeatureRequest`, `FeedbackPage`, `FeedbackDraft`, `RequestStatus`, configuration, and error types are Sendable. The client is an actor; call it using async/await. You can provide a custom `URLSession` when creating the client. `ShipNextBoard(service:tint:)` accepts a `FeedbackService` if you need a different API adapter.
+The composer defaults to `.feature`. To report a bug, pass `category: .bug` to `FeedbackDraft`. Use `.other` for general comments. Filter a custom list with `try await client.requests(category: .bug)`. The built-in board combines type and status filters locally.
+
+`FeedbackCategory`, `FeatureRequest`, `FeedbackPage`, `FeedbackDraft`, `RequestStatus`, configuration, and error types are Sendable. The client is an actor; call it using async/await. You can provide a custom `URLSession` when creating the client. `ShipNextBoard(service:tint:)` accepts a `FeedbackService` if you need a different API adapter.
 
 ### Network delays, retries, and errors
 
