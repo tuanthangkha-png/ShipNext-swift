@@ -14,6 +14,10 @@ final class ComposerStore {
 
   init(service: any FeedbackService) { self.service = service }
   var isValid: Bool { (try? FeedbackDraft(title: title, description: description, category: category)) != nil }
+  var hasUnsavedInput: Bool {
+    !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      || !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  }
 
   func submit() async -> FeatureRequest? {
     guard !isSubmitting else { return nil }

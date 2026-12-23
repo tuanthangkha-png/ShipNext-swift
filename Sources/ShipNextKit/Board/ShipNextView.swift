@@ -4,23 +4,28 @@
   /// Self-contained navigation for a sheet or a dedicated tab. Use ShipNextBoard in an existing stack.
   @MainActor
   public struct ShipNextView: View {
-    private let client: ShipNextClient
+    private let service: any FeedbackService
     private let tint: Color
     private let showsCloseButton: Bool
     @Environment(\.dismiss) private var dismiss
 
     public init(client: ShipNextClient, tint: Color = .blue, showsCloseButton: Bool = false) {
-      self.client = client
+      self.init(service: client, tint: tint, showsCloseButton: showsCloseButton)
+    }
+
+    /// Use a custom FeedbackService for previews or a host-provided API adapter.
+    public init(service: any FeedbackService, tint: Color = .blue, showsCloseButton: Bool = false) {
+      self.service = service
       self.tint = tint
       self.showsCloseButton = showsCloseButton
     }
 
     public var body: some View {
       NavigationStack {
-        ShipNextBoard(client: client, tint: tint)
+        ShipNextBoard(service: service, tint: tint)
           .toolbar {
             if showsCloseButton {
-              ToolbarItem(placement: .topBarLeading) {
+              ToolbarItem(placement: .cancellationAction) {
                 Button {
                   dismiss()
                 } label: {

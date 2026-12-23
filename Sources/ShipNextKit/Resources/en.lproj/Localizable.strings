@@ -50,3 +50,10 @@
 "Other" = "Other";
 "What happened? How can we reproduce it?" = "What happened? How can we reproduce it?";
 "Share the details of your feedback." = "Share the details of your feedback.";
+"1 vote" = "1 vote";
+"Too many requests. Try again in 1 second." = "Too many requests. Try again in 1 second.";
+"This board exceeds the server’s pagination limit." = "This board exceeds the server’s pagination limit.";
+"Request unavailable" = "Request unavailable";
+"Discard draft?" = "Discard draft?";
+"Discard" = "Discard";
+"Keep Editing" = "Keep Editing";

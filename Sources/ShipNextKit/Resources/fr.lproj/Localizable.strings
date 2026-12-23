@@ -50,3 +50,10 @@
 "Other" = "Autre";
 "What happened? How can we reproduce it?" = "Que s’est-il passé ? Comment reproduire le problème ?";
 "Share the details of your feedback." = "Précisez votre avis.";
+"1 vote" = "1 vote";
+"Too many requests. Try again in 1 second." = "Trop de requêtes. Réessayez dans 1 seconde.";
+"This board exceeds the server’s pagination limit." = "Ce tableau dépasse la limite de pagination du serveur.";
+"Request unavailable" = "Demande indisponible";
+"Discard draft?" = "Supprimer le brouillon ?";
+"Discard" = "Supprimer";
+"Keep Editing" = "Continuer la modification";

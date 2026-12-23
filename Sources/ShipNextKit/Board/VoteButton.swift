@@ -3,7 +3,6 @@
 
   struct VoteButton: View {
     let request: FeatureRequest
-    let isPending: Bool
     let tint: Color
     var expanded = false
     let action: () -> Void
@@ -33,16 +32,27 @@
             .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 8 : 0)
           }
         }
-        .foregroundStyle(request.hasVoted ? tint : .secondary)
+        .foregroundStyle(request.hasVoted ? .primary : .secondary)
         .background(
-          request.hasVoted ? tint.opacity(0.14) : ShipNextTheme.neutral, in: .rect(cornerRadius: 17)
+          request.hasVoted ? tint.opacity(0.12) : ShipNextTheme.neutral, in: .rect(cornerRadius: 17)
         )
+        .overlay {
+          if request.hasVoted {
+            RoundedRectangle(cornerRadius: 17)
+              .strokeBorder(tint, lineWidth: 1.5)
+          }
+        }
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
       .accessibilityLabel(Text(request.hasVoted ? "Remove vote" : "Upvote", bundle: .module))
-      .accessibilityValue(Text("\(request.votesCount) votes", bundle: .module))
+      .accessibilityValue(
+        request.votesCount == 1
+          ? Text("1 vote", bundle: .module)
+          : Text("\(request.votesCount) votes", bundle: .module)
+      )
       .accessibilityHint(request.title)
+      .accessibilityAddTraits(request.hasVoted ? .isSelected : [])
       .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: request.hasVoted)
     }
   }

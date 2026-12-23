@@ -21,6 +21,24 @@ import Testing
   let english = try loadTable("en")
   #expect(!english.isEmpty)
 
+  let requiredKeys = [
+    "This board exceeds the server’s pagination limit.",
+    "1 vote",
+    "%lld votes",
+    "Too many requests. Try again in 1 second.",
+    "Too many requests. Try again in %lld seconds.",
+    "Request unavailable",
+    "Discard draft?",
+    "Discard",
+    "Keep Editing",
+    "Feature",
+    "Bug",
+    "Other",
+  ]
+  for key in requiredKeys {
+    #expect(english[key] != nil, "Missing required key \(key) in en")
+  }
+
   let englishKeys = Set(english.keys)
   for language in supported where language != "en" {
     let table = try loadTable(language)

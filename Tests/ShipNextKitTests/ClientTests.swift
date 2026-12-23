@@ -235,6 +235,28 @@ func configuration() throws -> ShipNextConfiguration {
     }
   }
 
+  @Test func defaultBaseURLUsesProductionAPI() throws {
+    #expect(ShipNextConfiguration.defaultBaseURL.absoluteString == "https://api.shipnext.tech")
+    let config = try ShipNextConfiguration(
+      projectKey: "sn_live_test", bundleID: "com.demo.app", voterID: "voter")
+    #expect(config.baseURL == ShipNextConfiguration.defaultBaseURL)
+  }
+
+  @Test func rateLimitErrorUsesSingularAndPlural() {
+    let oneSecond = ShipNextError.api(
+      statusCode: 429, code: "rate_limit_exceeded", retryAfter: 1
+    ).errorDescription
+    let manySeconds = ShipNextError.api(
+      statusCode: 429, code: "rate_limit_exceeded", retryAfter: 17
+    ).errorDescription
+    let unknown = ShipNextError.api(
+      statusCode: 429, code: "rate_limit_exceeded", retryAfter: nil
+    ).errorDescription
+    #expect(oneSecond == "Too many requests. Try again in 1 second.")
+    #expect(manySeconds == "Too many requests. Try again in 17 seconds.")
+    #expect(unknown == "Too many requests. Please wait a moment and try again.")
+  }
+
   @Test func draftValidationMatchesPythonUnicodeScalarLimits() throws {
     #expect(throws: ShipNextError.self) { try FeedbackDraft(title: " \n", description: "text") }
     #expect(throws: ShipNextError.self) { try FeedbackDraft(title: "title", description: "a\0b") }

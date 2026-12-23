@@ -23,7 +23,7 @@
     }
 
     private var category: some View {
-      Text(request.category.title)
+      Text(request.category.titleKey, bundle: .module)
         .fontWeight(.medium)
         .foregroundStyle(.primary)
         .padding(.horizontal, 8)

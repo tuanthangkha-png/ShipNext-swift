@@ -13,3 +13,17 @@ public enum FeedbackCategory: String, Codable, Sendable, CaseIterable, Identifia
     }
   }
 }
+
+#if canImport(SwiftUI)
+  import SwiftUI
+
+  extension FeedbackCategory {
+    var titleKey: LocalizedStringKey {
+      switch self {
+      case .feature: "Feature"
+      case .bug: "Bug"
+      case .other: "Other"
+      }
+    }
+  }
+#endif

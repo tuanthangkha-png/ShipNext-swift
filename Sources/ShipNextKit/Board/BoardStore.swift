@@ -76,13 +76,16 @@ final class BoardStore {
         let next = offset + page.items.count
         if page.items.isEmpty || next >= page.total { break }
         guard next <= 100000 else {
-          throw ShipNextError.validation("This board exceeds the server’s pagination limit.")
+          throw ShipNextError.validation(
+            String(
+              localized: "This board exceeds the server’s pagination limit.", bundle: .module))
         }
         offset = next
       }
       merge(snapshot, revisions: revisions)
       var seen: Set<UUID> = []
       allIDs = snapshot.map(\.id).filter { seen.insert($0).inserted }
+      records = records.filter { seen.contains($0.key) || pendingVotes.contains($0.key) }
       hasLoaded = true
     } catch {
       if generation == token, !Self.isCancellation(error) { loadError = error.localizedDescription }

@@ -3,7 +3,9 @@
 
   struct FeedbackComposer: View {
     @State private var store: ComposerStore
+    @State private var discardConfirmationPresented = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
     @FocusState private var titleFocused: Bool
     let onSubmitted: (FeatureRequest) -> Void
 
@@ -18,7 +20,7 @@
           Section {
             Picker(selection: $store.category) {
               ForEach(FeedbackCategory.allCases) { category in
-                Text(category.title).tag(category)
+                Text(category.titleKey, bundle: .module).tag(category)
               }
             } label: {
               Text("Feedback type", bundle: .module)
@@ -38,7 +40,10 @@
           } header: {
             Text("Title", bundle: .module)
           } footer: {
-            Text(verbatim: "\(store.title.unicodeScalars.count) / 120")
+            Text(
+              verbatim:
+                "\(store.title.unicodeScalars.count.formatted(.number.locale(locale))) / \(120.formatted(.number.locale(locale)))"
+            )
           }
           Section {
             TextField(text: $store.description, axis: .vertical) {
@@ -57,7 +62,10 @@
           } header: {
             Text("Description", bundle: .module)
           } footer: {
-            Text(verbatim: "\(store.description.unicodeScalars.count) / 5,000")
+            Text(
+              verbatim:
+                "\(store.description.unicodeScalars.count.formatted(.number.locale(locale))) / \(5000.formatted(.number.locale(locale)))"
+            )
           }
           if let error = store.errorMessage {
             Section {
@@ -80,7 +88,11 @@
         .toolbar {
           ToolbarItem(placement: .cancellationAction) {
             Button(role: .cancel) {
-              dismiss()
+              if store.hasUnsavedInput {
+                discardConfirmationPresented = true
+              } else {
+                dismiss()
+              }
             } label: {
               Text("Cancel", bundle: .module)
             }
@@ -105,7 +117,22 @@
             .disabled(!store.isValid || store.isSubmitting)
           }
         }
-        .interactiveDismissDisabled(store.isSubmitting)
+        .interactiveDismissDisabled(store.isSubmitting || store.hasUnsavedInput)
+        .confirmationDialog(
+          Text("Discard draft?", bundle: .module),
+          isPresented: $discardConfirmationPresented,
+          titleVisibility: .visible
+        ) {
+          Button(role: .destructive) {
+            dismiss()
+          } label: {
+            Text("Discard", bundle: .module)
+          }
+          Button(role: .cancel) {
+          } label: {
+            Text("Keep Editing", bundle: .module)
+          }
+        }
       }
     }
   }

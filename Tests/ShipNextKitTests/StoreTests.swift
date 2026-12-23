@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(SwiftUI)
+  import SwiftUI
+#endif
 import Testing
 
 @testable import ShipNextKit
@@ -283,6 +286,18 @@ actor ControlledService: FeedbackService {
     #expect(store.allCount == 0)
   }
 
+  @Test func refreshPrunesDeletedRequestsFromRecords() async {
+    let (store, service) = await loaded()
+    #expect(store.request(sampleID) != nil)
+    let refresh = Task { await store.refresh() }
+    await service.waitForLists(2)
+    let replacement = item(id: UUID(), status: .planned)
+    await service.finishList(1, .success(page([replacement])))
+    await refresh.value
+    #expect(store.request(sampleID) == nil)
+    #expect(store.request(replacement.id) == replacement)
+  }
+
 }
 
 @Suite @MainActor struct ComposerTests {
@@ -325,9 +340,13 @@ actor ControlledService: FeedbackService {
   @Test func invalidFormDoesNotSendAndQuotaIsReadable() async {
     let service = ControlledService()
     let composer = ComposerStore(service: service)
+    #expect(!composer.hasUnsavedInput)
+    composer.title = "   \n "
+    #expect(!composer.hasUnsavedInput)
     #expect(await composer.submit() == nil)
     #expect(await service.submissions.isEmpty)
     composer.title = "Widgets"
+    #expect(composer.hasUnsavedInput)
     composer.description = "More widgets"
     await service.setSubmitReplies([
       .failure(.api(statusCode: 403, code: "free_feedback_limit_reached", retryAfter: nil))
@@ -336,3 +355,31 @@ actor ControlledService: FeedbackService {
     #expect(composer.errorMessage?.contains("feedback limit") == true)
   }
 }
+
+#if canImport(SwiftUI)
+  @Suite struct ContrastTests {
+    @Test func selectedPillColorsAlwaysMeetWCAGAA() {
+      let iosLightBlue = Color(.sRGB, red: 0, green: 122.0 / 255.0, blue: 1, opacity: 1)
+      let iosDarkBlue = Color(.sRGB, red: 10.0 / 255.0, green: 132.0 / 255.0, blue: 1, opacity: 1)
+      let tints: [Color] = [
+        .blue, iosLightBlue, iosDarkBlue, .indigo, .red, .orange, .yellow, .green, .mint,
+        .purple, .cyan, .teal, .gray, .black, .white, .blue.opacity(0.45),
+      ]
+      for scheme in [ColorScheme.light, ColorScheme.dark] {
+        var env = EnvironmentValues()
+        env.colorScheme = scheme
+        let surface: Color = scheme == .dark ? .black : .white
+        let surfaceResolved = surface.resolve(in: env)
+        for tint in tints {
+          let pair = ContrastPalette.accessiblePillColors(for: tint, in: env, surface: surface)
+          let bgLum = ContrastPalette.relativeLuminance(
+            of: pair.background.resolve(in: env), over: surfaceResolved)
+          let fgLum = ContrastPalette.relativeLuminance(
+            of: pair.foreground.resolve(in: env), over: pair.background.resolve(in: env))
+          let ratio = ContrastPalette.contrastRatio(bgLum, fgLum)
+          #expect(ratio >= 4.5, "Contrast \(ratio) < 4.5 for tint \(tint) in \(scheme)")
+        }
+      }
+    }
+  }
+#endif

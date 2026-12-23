@@ -50,3 +50,10 @@
 "Other" = "Khác";
 "What happened? How can we reproduce it?" = "Đã xảy ra lỗi gì? Làm thế nào để tái hiện lỗi?";
 "Share the details of your feedback." = "Chia sẻ chi tiết góp ý của bạn.";
+"1 vote" = "1 lượt bình chọn";
+"Too many requests. Try again in 1 second." = "Quá nhiều yêu cầu. Vui lòng thử lại sau 1 giây.";
+"This board exceeds the server’s pagination limit." = "Bảng này vượt quá giới hạn phân trang của máy chủ.";
+"Request unavailable" = "Đề xuất không khả dụng";
+"Discard draft?" = "Hủy bản nháp?";
+"Discard" = "Hủy bỏ";
+"Keep Editing" = "Tiếp tục chỉnh sửa";

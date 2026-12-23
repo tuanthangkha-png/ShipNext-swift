@@ -50,3 +50,10 @@
 "Other" = "その他";
 "What happened? How can we reproduce it?" = "何が起きましたか？再現手順を教えてください。";
 "Share the details of your feedback." = "詳しい内容を入力してください。";
+"1 vote" = "1票";
+"Too many requests. Try again in 1 second." = "リクエストが多すぎます。1秒後にもう一度お試しください。";
+"This board exceeds the server’s pagination limit." = "このボードはサーバーのページネーション上限を超えています。";
+"Request unavailable" = "リクエストを利用できません";
+"Discard draft?" = "下書きを破棄しますか？";
+"Discard" = "破棄";
+"Keep Editing" = "編集を続ける";

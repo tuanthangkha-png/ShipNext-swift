@@ -2,14 +2,21 @@ import Foundation
 
 /// Immutable connection settings. Construct on the main actor (for install-local identity storage).
 public struct ShipNextConfiguration: Sendable {
+  /// Default hosted ShipNext API server root.
+  public static let defaultBaseURL = URL(string: "https://api.shipnext.tech")!
+
   public let projectKey: String
-  /// Server root, e.g. https://feedback.example.com (without /v1).
+  /// Server root, e.g. https://api.shipnext.tech (without /v1).
   public let baseURL: URL
   public let bundleID: String
   public let voterID: String
 
   @MainActor
-  public init(projectKey: String, baseURL: URL, externalUserID: String? = nil) throws {
+  public init(
+    projectKey: String,
+    baseURL: URL = Self.defaultBaseURL,
+    externalUserID: String? = nil
+  ) throws {
     guard let bundleID = Bundle.main.bundleIdentifier else {
       throw ShipNextError.configuration("The host app must have a Bundle Identifier.")
     }
@@ -19,7 +26,12 @@ public struct ShipNextConfiguration: Sendable {
   }
 
   // Not public: the SDK always sends the real host Bundle ID. Tests use a controlled identity.
-  init(projectKey: String, baseURL: URL, bundleID: String, voterID: String) throws {
+  init(
+    projectKey: String,
+    baseURL: URL = Self.defaultBaseURL,
+    bundleID: String,
+    voterID: String
+  ) throws {
     try Self.validateHeader(projectKey, name: "projectKey", maximum: 100)
     try Self.validateHeader(bundleID, name: "Bundle ID", maximum: 255)
     try Self.validateHeader(voterID, name: "voterID", maximum: 128)

@@ -7,6 +7,7 @@
     @State private var store: BoardStore
     @State private var isComposing = false
     @State private var submissionNotice = false
+    @Environment(\.self) private var environment
     private let service: any FeedbackService
     private let tint: Color
 
@@ -49,22 +50,25 @@
             Picker(selection: Binding(get: { store.selectedCategory }, set: store.selectCategory)) {
               Text("All", bundle: .module).tag(FeedbackCategory?.none)
               ForEach(FeedbackCategory.allCases) { category in
-                Text(category.title).tag(Optional(category))
+                Text(category.titleKey, bundle: .module).tag(Optional(category))
               }
             } label: {
               Text("Feedback type", bundle: .module)
             }
           } label: {
             if let category = store.selectedCategory {
-              Text(category.title).font(.subheadline.weight(.medium))
+              Text(category.titleKey, bundle: .module).font(.subheadline.weight(.medium))
             } else {
-              Image(systemName: "line.3.horizontal.decrease.circle")
+              Image(systemName: "line.3.horizontal.decrease")
             }
           }
           .accessibilityLabel(Text("Feedback type", bundle: .module))
-          .accessibilityValue(store.selectedCategory.map { Text($0.title) } ?? Text("All", bundle: .module))
+          .accessibilityValue(
+            store.selectedCategory.map { Text($0.titleKey, bundle: .module) }
+              ?? Text("All", bundle: .module)
+          )
         }
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .primaryAction) {
           if #available(iOS 26.0, macOS 26.0, *) {
             Button {
               isComposing = true
@@ -79,6 +83,8 @@
             .buttonStyle(.glassProminent)
             .tint(tint)
           } else {
+            let addColors = ContrastPalette.accessiblePillColors(
+              for: tint, in: environment, surface: ShipNextTheme.background)
             Button {
               isComposing = true
             } label: {
@@ -89,9 +95,9 @@
               }
               .labelStyle(.iconOnly)
               .font(.title3)
-              .foregroundStyle(.white)
+              .foregroundStyle(addColors.foreground)
               .frame(width: 40, height: 40)
-              .background(tint, in: .circle)
+              .background(addColors.background, in: .circle)
               .frame(minWidth: 44, minHeight: 44)
             }
             .buttonStyle(.plain)
@@ -175,14 +181,16 @@
           }
         }
       } else {
+        let items = store.items
+        let lastID = items.last?.id
         LazyVStack(spacing: 0) {
-          ForEach(store.items) { request in
-            RequestRow(
-              request: request, isPending: store.pendingVotes.contains(request.id), tint: tint
-            ) {
-              Task { await store.toggleVote(request.id) }
+          ForEach(items) { request in
+            VStack(spacing: 0) {
+              RequestRow(request: request, tint: tint) {
+                Task { await store.toggleVote(request.id) }
+              }
+              if request.id != lastID { Divider().padding(.leading, 18) }
             }
-            if request.id != store.items.last?.id { Divider().padding(.leading, 18) }
           }
         }
         .background(ShipNextTheme.card, in: .rect(cornerRadius: 24))

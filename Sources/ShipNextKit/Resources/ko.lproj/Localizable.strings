@@ -50,3 +50,10 @@
 "Other" = "기타";
 "What happened? How can we reproduce it?" = "어떤 문제가 발생했나요? 재현 방법을 알려 주세요.";
 "Share the details of your feedback." = "자세한 내용을 알려 주세요.";
+"1 vote" = "1표";
+"Too many requests. Try again in 1 second." = "요청이 너무 많습니다. 1초 후에 다시 시도하세요.";
+"This board exceeds the server’s pagination limit." = "이 보드는 서버의 페이지네이션 한도를 초과했습니다.";
+"Request unavailable" = "요청을 사용할 수 없음";
+"Discard draft?" = "초안을 삭제할까요?";
+"Discard" = "삭제";
+"Keep Editing" = "계속 편집";

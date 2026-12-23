@@ -5,7 +5,6 @@
 
   struct RequestRow: View {
     let request: FeatureRequest
-    let isPending: Bool
     let tint: Color
     let vote: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -14,14 +13,13 @@
       if dynamicTypeSize.isAccessibilitySize {
         VStack(alignment: .leading, spacing: 16) {
           link
-          VoteButton(
-            request: request, isPending: isPending, tint: tint, expanded: true, action: vote)
+          VoteButton(request: request, tint: tint, expanded: true, action: vote)
         }
         .padding(18)
       } else {
         HStack(spacing: 12) {
           link
-          VoteButton(request: request, isPending: isPending, tint: tint, action: vote)
+          VoteButton(request: request, tint: tint, action: vote)
         }
         .padding(18)
       }

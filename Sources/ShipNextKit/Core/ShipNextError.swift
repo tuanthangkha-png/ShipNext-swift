@@ -41,10 +41,15 @@ public enum ShipNextError: Error, Sendable, Equatable, LocalizedError {
           bundle: .module)
       case "rate_limit_exceeded":
         if let retryAfter {
-          String(
-            format: String(
-              localized: "Too many requests. Try again in %lld seconds.", bundle: .module),
-            Int64(retryAfter))
+          if retryAfter == 1 {
+            String(
+              localized: "Too many requests. Try again in 1 second.", bundle: .module)
+          } else {
+            String(
+              format: String(
+                localized: "Too many requests. Try again in %lld seconds.", bundle: .module),
+              Int64(retryAfter))
+          }
         } else {
           String(
             localized: "Too many requests. Please wait a moment and try again.", bundle: .module)

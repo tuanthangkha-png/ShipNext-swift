@@ -50,3 +50,10 @@
 "Other" = "其他";
 "What happened? How can we reproduce it?" = "发生了什么问题？如何重现该问题？";
 "Share the details of your feedback." = "请详细描述你的反馈。";
+"1 vote" = "1 票";
+"Too many requests. Try again in 1 second." = "请求过于频繁，请在 1 秒后重试。";
+"This board exceeds the server’s pagination limit." = "此看板超出了服务器的分页限制。";
+"Request unavailable" = "建议不可用";
+"Discard draft?" = "放弃草稿？";
+"Discard" = "放弃";
+"Keep Editing" = "继续编辑";
