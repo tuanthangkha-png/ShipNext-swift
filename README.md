@@ -4,6 +4,8 @@ An **MIT-licensed Swift package** for **iOS 17+**, built with SwiftUI and Swift 
 
 **Requirements:** Swift 6.0+ (Xcode 16+) and iOS 17.0+. macOS 14+ is supported for running core unit tests; the package does not provide a macOS UI.
 
+**Website:** [shipnext.tech](https://shipnext.tech) · **Docs:** [shipnext.tech/documentation](https://shipnext.tech/documentation)
+
 ## 1. Add the package to Xcode
 
 ### Swift Package Manager (Git URL)
