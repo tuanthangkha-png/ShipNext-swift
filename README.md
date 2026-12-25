@@ -89,7 +89,7 @@ struct SettingsView: View {
 }
 ```
 
-For an app with multiple destinations, use your own route enum instead of `String`. The board registers a separate internal route type for request details and does not replace your host app's routes.
+For an app with multiple destinations, use your own route enum instead of `String`. The board registers a separate internal route type for request details and does not replace your host app's routes. If your enclosing `NavigationStack` binds to a `path`, use `NavigationPath` (or `.navigationDestination(isPresented:)`) rather than a homogeneous `[Route]` array so the board can push its internal request-detail route.
 
 ### Present as a sheet
 
