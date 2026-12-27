@@ -143,6 +143,27 @@ actor ControlledService: FeedbackService {
     #expect(store.request(sampleID)?.votesCount == 24)
   }
 
+  @Test(arguments: [true, false])
+  func invalidVoteConfirmationDoesNotReplaceCardOrResubmit(wrongID: Bool) async throws {
+    let reply = wrongID
+      ? sampleJSON.replacingOccurrences(of: sampleID.uuidString, with: UUID().uuidString)
+      : sampleJSON.replacingOccurrences(of: "true", with: "false")
+    let transport = StubTransport([.http(200, reply)])
+    let client = ShipNextClient(
+      configuration: try configuration(), transport: transport, retryDelay: .zero)
+    let store = BoardStore(service: client)
+    let original = item()
+    store.didSubmit(original)
+
+    await store.toggleVote(sampleID)
+
+    let requests = await transport.requests
+    #expect(requests.count == 1)
+    #expect(store.items == [original])
+    #expect(store.voteError == ShipNextError.invalidResponse.localizedDescription)
+    #expect(store.pendingVotes.isEmpty)
+  }
+
   @Test func voteFailureRollsBackAndShowsError() async {
     let (store, service) = await loaded()
     let vote = Task { await store.toggleVote(sampleID) }
@@ -284,6 +305,26 @@ actor ControlledService: FeedbackService {
     await retry.value
     #expect(!store.showsSkeleton)
     #expect(store.allCount == 0)
+  }
+
+  @Test(arguments: [true, false])
+  func refreshRemovesDeletedRequestEvenWhenVoteIsInFlight(succeeds: Bool) async {
+    let (store, service) = await loaded()
+    let vote = Task { await store.toggleVote(sampleID) }
+    await service.waitForVotes(1)
+    let refresh = Task { await store.refresh() }
+    await service.waitForLists(2)
+    await service.finishList(1, .success(page([])))
+    await refresh.value
+    #expect(store.items.isEmpty)
+    #expect(store.request(sampleID) == nil)
+
+    await service.finishVote(
+      0, succeeds ? .success(item(votes: 25, voted: true)) : .failure(.network(.timedOut)))
+    await vote.value
+    #expect(store.request(sampleID) == nil)
+    #expect(!store.pendingVotes.contains(sampleID))
+    #expect(await service.votes.count == 1)
   }
 
   @Test func refreshPrunesDeletedRequestsFromRecords() async {

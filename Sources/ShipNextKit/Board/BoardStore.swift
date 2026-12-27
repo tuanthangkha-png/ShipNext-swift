@@ -85,7 +85,7 @@ final class BoardStore {
       merge(snapshot, revisions: revisions)
       var seen: Set<UUID> = []
       allIDs = snapshot.map(\.id).filter { seen.insert($0).inserted }
-      records = records.filter { seen.contains($0.key) || pendingVotes.contains($0.key) }
+      records = records.filter { seen.contains($0.key) }
       hasLoaded = true
     } catch {
       if generation == token, !Self.isCancellation(error) { loadError = error.localizedDescription }
@@ -110,11 +110,17 @@ final class BoardStore {
     while let desired = records[id] {
       let revision = voteRevision[id, default: 0]
       do {
-        confirmed = try await service.setVote(requestID: id, voted: desired.hasVoted)
-        let latest = records[id]?.hasVoted ?? desired.hasVoted
+        let response = try await service.setVote(requestID: id, voted: desired.hasVoted)
+        guard response.id == id, response.hasVoted == desired.hasVoted else {
+          throw ShipNextError.invalidResponse
+        }
+        confirmed = response
+        // A complete refresh may have removed this request while the vote was in flight.
+        guard let latest = records[id]?.hasVoted else { return }
         records[id] = confirmed.settingVote(latest)
         if latest == confirmed.hasVoted { return }
       } catch {
+        guard records[id] != nil else { return }
         // A failed older request must not undo a newer tap. The endpoint sets an
         // explicit boolean, so sending the latest choice also resolves uncertain saves.
         if !Self.isCancellation(error), voteRevision[id, default: 0] != revision {
@@ -137,8 +143,9 @@ final class BoardStore {
 
   private func merge(_ items: [FeatureRequest], revisions: [UUID: Int]) {
     for item in items
-    where !pendingVotes.contains(item.id)
-      && revisions[item.id, default: 0] == voteRevision[item.id, default: 0]
+    where records[item.id] == nil
+      || (!pendingVotes.contains(item.id)
+        && revisions[item.id, default: 0] == voteRevision[item.id, default: 0])
     {
       records[item.id] = item
     }
