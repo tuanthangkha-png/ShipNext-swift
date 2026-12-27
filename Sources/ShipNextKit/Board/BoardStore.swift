@@ -13,7 +13,8 @@ final class BoardStore {
   private(set) var selectedStatus: RequestStatus?
   private(set) var hasLoaded = false
   private(set) var isLoading = false
-  private(set) var pendingVotes: Set<UUID> = []
+  private var voteWorkers: [UUID: UUID] = [:]
+  var pendingVotes: Set<UUID> { Set(voteWorkers.keys) }
   private(set) var loadError: String?
   var voteError: String?
 
@@ -86,6 +87,9 @@ final class BoardStore {
       var seen: Set<UUID> = []
       allIDs = snapshot.map(\.id).filter { seen.insert($0).inserted }
       records = records.filter { seen.contains($0.key) }
+      // Invalidate old vote workers even if a later snapshot brings the same ID back.
+      voteWorkers = voteWorkers.filter { seen.contains($0.key) }
+      voteRevision = voteRevision.filter { seen.contains($0.key) }
       hasLoaded = true
     } catch {
       if generation == token, !Self.isCancellation(error) { loadError = error.localizedDescription }
@@ -101,26 +105,26 @@ final class BoardStore {
     voteError = nil
     records[id] = original.settingVote(!original.hasVoted)
     // The existing worker will pick up the latest choice after its current request.
-    guard pendingVotes.insert(id).inserted else { return }
+    guard voteWorkers[id] == nil else { return }
+    let worker = UUID()
+    voteWorkers[id] = worker
     var confirmed = original
     defer {
-      voteRevision[id, default: 0] += 1
-      pendingVotes.remove(id)
+      if voteWorkers[id] == worker {
+        voteRevision[id, default: 0] += 1
+        voteWorkers.removeValue(forKey: id)
+      }
     }
     while let desired = records[id] {
       let revision = voteRevision[id, default: 0]
       do {
         let response = try await service.setVote(requestID: id, voted: desired.hasVoted)
-        guard response.id == id, response.hasVoted == desired.hasVoted else {
-          throw ShipNextError.invalidResponse
-        }
-        confirmed = response
-        // A complete refresh may have removed this request while the vote was in flight.
-        guard let latest = records[id]?.hasVoted else { return }
+        guard voteWorkers[id] == worker, let latest = records[id]?.hasVoted else { return }
+        confirmed = try response.confirmingVote(for: id, voted: desired.hasVoted)
         records[id] = confirmed.settingVote(latest)
         if latest == confirmed.hasVoted { return }
       } catch {
-        guard records[id] != nil else { return }
+        guard voteWorkers[id] == worker else { return }
         // A failed older request must not undo a newer tap. The endpoint sets an
         // explicit boolean, so sending the latest choice also resolves uncertain saves.
         if !Self.isCancellation(error), voteRevision[id, default: 0] != revision {
@@ -144,7 +148,7 @@ final class BoardStore {
   private func merge(_ items: [FeatureRequest], revisions: [UUID: Int]) {
     for item in items
     where records[item.id] == nil
-      || (!pendingVotes.contains(item.id)
+      || (voteWorkers[item.id] == nil
         && revisions[item.id, default: 0] == voteRevision[item.id, default: 0])
     {
       records[item.id] = item
