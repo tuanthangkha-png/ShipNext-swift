@@ -102,11 +102,25 @@ func configuration() throws -> ShipNextConfiguration {
     #expect(calls[1].url?.query?.contains("category=bug") == true)
   }
 
-  @Test func voteSetsBooleanAndCanBeRepeatedSafely() async throws {
-    let transport = StubTransport([.http(503, "unavailable"), .http(200, sampleJSON)])
+  @Test(arguments: [true, false])
+  func voteRejectsMismatchedConfirmationWithoutRetry(wrongID: Bool) async throws {
+    let transport = StubTransport([.http(200, sampleJSON)])
     let client = ShipNextClient(
       configuration: try configuration(), transport: transport, retryDelay: .zero)
-    _ = try await client.setVote(requestID: sampleID, voted: false)
+    let (id, voted) = wrongID ? (UUID(), true) : (sampleID, false)
+    await #expect(throws: ShipNextError.invalidResponse) {
+      try await client.setVote(requestID: id, voted: voted)
+    }
+    #expect(await transport.requests.count == 1)
+  }
+
+  @Test func voteSetsBooleanAndCanBeRepeatedSafely() async throws {
+    let unvoted = sampleJSON.replacingOccurrences(of: "true", with: "false")
+    let transport = StubTransport([.http(503, "unavailable"), .http(200, unvoted)])
+    let client = ShipNextClient(
+      configuration: try configuration(), transport: transport, retryDelay: .zero)
+    let result = try await client.setVote(requestID: sampleID, voted: false)
+    #expect(!result.hasVoted)
     let requests = await transport.requests
     #expect(requests.count == 2)
     for request in requests {

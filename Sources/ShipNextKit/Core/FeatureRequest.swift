@@ -43,6 +43,11 @@ public struct FeatureRequest: Codable, Identifiable, Sendable, Hashable {
       category: values.decodeIfPresent(FeedbackCategory.self, forKey: .category) ?? .feature)
   }
 
+  func confirmingVote(for requestID: UUID, voted: Bool) throws -> Self {
+    guard id == requestID, hasVoted == voted else { throw ShipNextError.invalidResponse }
+    return self
+  }
+
   func settingVote(_ voted: Bool) -> Self {
     Self(
       id: id, title: title, description: description, status: status,

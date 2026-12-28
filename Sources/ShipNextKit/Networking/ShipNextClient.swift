@@ -59,7 +59,8 @@ public actor ShipNextClient: FeedbackService {
       url: configuration.baseURL.appending(path: "v1/requests/\(requestID.uuidString)/vote"),
       method: "POST")
     request.httpBody = Data("{\"voted\":\(voted)}".utf8)
-    return try await perform(request)
+    let response: FeatureRequest = try await perform(request)
+    return try response.confirmingVote(for: requestID, voted: voted)
   }
 
   private func request(url: URL, method: String) -> URLRequest {
