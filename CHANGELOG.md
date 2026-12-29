@@ -4,7 +4,13 @@ All notable changes to `ShipNextKit` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.0] - Unreleased
+## [1.1.1] - 2026-12-29
+
+### Fixed
+- Reject vote responses that do not match the requested feedback ID or vote state.
+- Ignore late vote results after a refresh removes a request, even if a later refresh restores the same ID.
+
+## [1.1.0] - 2026-12-23
 
 ### Added
 - **Default production API endpoint:** Added `ShipNextConfiguration.defaultBaseURL` (`https://api.shipnext.tech`) and defaulted `baseURL` on `ShipNextConfiguration.init(projectKey:baseURL:externalUserID:)` so host apps only need their `projectKey` for the hosted backend.

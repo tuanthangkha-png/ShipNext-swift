@@ -13,7 +13,7 @@ An **MIT-licensed Swift package** for **iOS 17+**, built with SwiftUI and Swift 
 1. Open your iOS project and set its Deployment Target to **17.0** or later.
 2. Choose **File → Add Package Dependencies…**.
 3. Enter `https://github.com/tuanthangkha-png/ShipNext-swift.git`.
-4. Select **Up to Next Major Version** starting from `1.1.0` (or the latest release tag).
+4. Select **Up to Next Major Version** starting from `1.1.1` (or the latest release tag).
 5. Add the **ShipNextKit** product to your app target and `import ShipNextKit` in your SwiftUI files.
 
 ### Local package
